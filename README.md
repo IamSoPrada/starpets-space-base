@@ -4,6 +4,15 @@
 
 **Играть онлайн (GitHub Pages):** https://iamsoprada.github.io/starpets-space-base/
 
+> [!IMPORTANT]
+> **Правовая оговорка (Disclaimer) и права на код**
+>
+> Данный проект является независимой демонстрационной/пет-разработкой и никак не связан — ни юридически, ни коммерчески, ни организационно — с компанией StarPets или какими-либо аффилированными с ней лицами и сервисами. Проект не является официальным продуктом, не спонсируется и не одобряется компанией StarPets. Любые упоминания названия используются исключительно в некоммерческих и демонстрационных целях.
+>
+> Все исключительные права на исходный код данного репозитория принадлежат его разработчику (автору репозитория). Сторонние 3D-модели, текстуры и аудиофайлы используются в соответствии с их открытыми лицензиями (CC0 / CC-BY / Public Domain) и подробно указаны в [ASSETS_CREDIT.md](./ASSETS_CREDIT.md).
+>
+> *English notice:* This is an independent, non-commercial personal project and is not affiliated with, endorsed by, sponsored by, or legally connected in any way to StarPets or any related company. All source code in this repository is owned by its developer. Third-party open-licensed assets are attributed in [ASSETS_CREDIT.md](./ASSETS_CREDIT.md).
+
 ## Быстрый старт
 
 ```bash
