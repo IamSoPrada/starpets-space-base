@@ -1,0 +1,6 @@
+node_modules/
+dist/
+verify_shots/
+sim/__pycache__/
+.DS_Store
+*.log

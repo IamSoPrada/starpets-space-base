@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>STARPETS: SPACE BASE</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><rect width='36' height='36' rx='8' fill='%23060b16'/><ellipse cx='18' cy='18' rx='13' ry='5.2' transform='rotate(-26 18 18)' fill='none' stroke='%2338f4ff' stroke-width='2'/><polygon points='18,5 21,14 30,17 21,20 18,29 15,20 6,17 15,14' fill='%23ffc845'/></svg>"
+    />
+  </head>
+  <body>
+    <canvas id="app"></canvas>
+
+    <!-- ==================== LIVE IN-GAME AEROSPACE VISOR HUD ==================== -->
+    <div id="hud" class="hidden">
+      <!-- Subtle cockpit corner reticles (non-obstructive framing) -->
+      <div class="visor-reticle vr-tl" aria-hidden="true"></div>
+      <div class="visor-reticle vr-tr" aria-hidden="true"></div>
+      <div class="visor-reticle vr-bl" aria-hidden="true"></div>
+      <div class="visor-reticle vr-br" aria-hidden="true"></div>
+
+      <div class="hud-top">
+        <div class="hud-left">
+          <div class="hud-module hud-timer-module" id="timer-chip">
+            <div class="hud-module-bar"><span id="hud-timer-fill"></span></div>
+            <div class="hud-module-inner">
+              <span class="hud-label" id="hud-shift-label">СМЕНА #1 · ОКНО</span>
+              <div class="hud-val-row">
+                <span class="hud-val" id="hud-timer">150.0</span>
+                <span class="hud-unit">SEC</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-btn-stack">
+            <button id="btn-menu" class="hud-btn" type="button" title="Командный ангар (Esc)">
+              <span class="hud-btn-dot"></span>
+              <span>АНГАР</span>
+              <kbd>ESC</kbd>
+            </button>
+            <button id="btn-mute-hud" class="hud-btn hud-btn-icon" type="button" title="Музыка и звук (M)" aria-label="Звук"></button>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="cargo-strip">
+            <span class="strip-code">КУЗОВ</span>
+            <div class="cargo-slots" id="hud-cargo-slots"></div>
+            <div class="perk-tags" id="hud-perks"></div>
+          </div>
+
+          <div class="roll-gauge-wrap">
+            <span class="gauge-lbl">КРЕН</span>
+            <div class="roll-track">
+              <div class="roll-ticks" aria-hidden="true"></div>
+              <div class="roll-center"></div>
+              <div class="roll-needle" id="hud-roll-needle"></div>
+            </div>
+            <div class="base-bearing">
+              <span class="bearing-arrow" id="hud-base-arrow">▲</span>
+              <span id="hud-base-dist">БАЗА 22м</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-module hud-score-module" id="score-chip">
+            <div class="hud-module-inner align-end">
+              <span class="hud-label" id="hud-goal-mini">СКЛАД БАЗЫ · 0/3</span>
+              <span class="hud-val" id="hud-score">0</span>
+              <div class="hud-bank-mini" id="hud-bank-mini"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast-feed"></div>
+
+      <div class="hud-keys" aria-label="Управление">
+        <span class="key-pill" id="key-wasd"><kbd>WASD</kbd><span>Ход</span></span>
+        <span class="key-pill" id="key-space"><kbd>SPACE</kbd><span>Скан</span></span>
+        <span class="key-pill" id="key-shift"><kbd>SHIFT</kbd><span>Таран</span></span>
+        <span class="key-pill" id="key-eject"><kbd>S+SHIFT</kbd><span>Сброс P</span></span>
+        <span class="key-pill" id="key-reset"><kbd>R</kbd><span>Сектор</span></span>
+        <span class="key-pill" id="key-menu"><kbd>ESC</kbd><span>Ангар</span></span>
+      </div>
+    </div>
+
+    <!-- ==================== STARPETS: SPACE BASE COMMAND HANGAR ==================== -->
+    <div id="menu-overlay">
+      <aside class="hangar-panel">
+        <div class="panel-corner pc-tl" aria-hidden="true"></div>
+        <div class="panel-corner pc-br" aria-hidden="true"></div>
+
+        <!-- Top Telemetry Strip -->
+        <div class="hangar-telemetry">
+          <span class="tele-status">
+            <span class="tele-led"></span>
+            <span>ORBITAL LINK // SECTOR-09</span>
+          </span>
+          <div class="hangar-head-right">
+            <button id="btn-mute-menu" class="icon-mini-btn" type="button" title="Музыка и звук (M)" aria-label="Звук"></button>
+            <span class="run-pill" id="menu-run-pill">СМЕНА #1</span>
+          </div>
+        </div>
+
+        <!-- Brand Wordmark: STARPETS: SPACE BASE -->
+        <div class="brand-lockup">
+          <div class="brand-emblem" id="brand-emblem"></div>
+          <div class="brand-titles">
+            <h1 class="brand-main">STARPETS</h1>
+            <div class="brand-sub">
+              <span class="brand-sub-line"></span>
+              <span>SPACE BASE</span>
+              <span class="brand-sub-line"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orbital Mission Objective Bar -->
+        <div class="mission-bar" id="mission-bar">
+          <span class="mission-label">ЦЕЛЬ // ЗАПУСК НА ОРБИТУ</span>
+          <div class="mission-dots" id="mission-dots"></div>
+        </div>
+
+        <!-- Outpost Mineral Vault (C / P / B) -->
+        <div class="bank-row">
+          <div class="bank-item bank-c">
+            <span class="res-icon res-c" id="res-icon-c"></span>
+            <div class="bank-meta">
+              <strong id="bank-c">0</strong>
+              <span>C · ОЧКИ</span>
+            </div>
+          </div>
+          <div class="bank-item bank-p">
+            <span class="res-icon res-p" id="res-icon-p"></span>
+            <div class="bank-meta">
+              <strong id="bank-p">0</strong>
+              <span>P · ФОРСАЖ</span>
+            </div>
+          </div>
+          <div class="bank-item bank-b">
+            <span class="res-icon res-b" id="res-icon-b"></span>
+            <div class="bank-meta">
+              <strong id="bank-b">0</strong>
+              <span>B · ЯКОРЬ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactical Module Switcher: Base vs Rover -->
+        <div class="tab-bar">
+          <button id="tab-base" class="tab-btn active" type="button">БАЗА И РАКЕТА</button>
+          <button id="tab-rover" class="tab-btn" type="button">ЛУНОХОД</button>
+        </div>
+
+        <!-- Compact Aerospace Upgrade Bays (injected from UPGRADE_DEFS) -->
+        <div class="upgrade-list" id="upgrade-list"></div>
+
+        <!-- Rocket Launch Ignition Finale Button -->
+        <button id="btn-launch" class="btn-launch hidden" type="button">
+          <span class="btn-svg-ico" id="launch-btn-ico"></span>
+          <span>ЗАПУСК РАКЕТЫ НА ОРБИТУ</span>
+        </button>
+
+        <!-- Sortie Flight Controls -->
+        <div class="hangar-actions">
+          <button id="btn-play" class="btn-primary" type="button">НАЧАТЬ СМЕНУ #1 (ENTER)</button>
+          <button id="btn-menu-restart" class="btn-secondary hidden" type="button" title="Сбросить сектор (R)">
+            НОВЫЙ СЕКТОР
+          </button>
+        </div>
+
+        <!-- Single-line Cockpit Key Legend -->
+        <div class="micro-keys">
+          <span><kbd>WASD</kbd> ход</span>
+          <span><kbd>SPACE</kbd> скан</span>
+          <span><kbd>SHIFT</kbd> таран</span>
+          <span><kbd>S+SHIFT</kbd> сброс</span>
+          <span><kbd>M</kbd> звук</span>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ==================== END-OF-SHIFT RETURN-TO-BASE DEBRIEF ==================== -->
+    <div id="end-overlay" class="hidden">
+      <div class="end-card">
+        <div class="panel-corner pc-tl" aria-hidden="true"></div>
+        <div class="panel-corner pc-br" aria-hidden="true"></div>
+
+        <div class="menu-badge" id="end-shift-badge">СМЕНА #1 · ВОЗВРАТ НА БАЗУ</div>
+        <h2 class="end-title">ДОБЫЧА НА СКЛАДЕ БАЗЫ</h2>
+        <div class="end-mined" id="end-mined"></div>
+        <div class="end-lost hidden" id="end-lost"></div>
+        <div class="mission-bar end-mission-bar">
+          <span class="mission-label">ГОТОВНОСТЬ РАКЕТЫ</span>
+          <div class="mission-dots" id="end-mission-dots"></div>
+        </div>
+        <div class="end-callout hidden" id="end-callout"></div>
+        <div class="end-stats" id="end-stats"></div>
+        <div class="hangar-actions end-actions">
+          <button id="btn-end-hangar" class="btn-primary" type="button">ПРОКАЧАТЬ БАЗУ → СМЕНА #2</button>
+          <button id="btn-restart" class="btn-secondary" type="button">СМЕНА #2 (R)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ORBITAL VICTORY OVERLAY ==================== -->
+    <div id="victory-overlay" class="hidden">
+      <div class="victory-card">
+        <div class="panel-corner pc-tl" aria-hidden="true"></div>
+        <div class="panel-corner pc-br" aria-hidden="true"></div>
+
+        <div class="menu-badge">STARPETS: SPACE BASE // МИССИЯ ВЫПОЛНЕНА</div>
+        <h2>РАКЕТА ВЫШЛА НА ОРБИТУ!</h2>
+        <div class="end-mined" id="victory-mined"></div>
+        <div class="end-stats" id="victory-stats"></div>
+        <div class="hangar-actions end-actions">
+          <button id="btn-victory-continue" class="btn-secondary" type="button">ВЕРНУТЬСЯ НА БАЗУ</button>
+          <button id="btn-victory-reset" class="btn-primary" type="button">НОВАЯ КАМПАНИЯ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== AEROSPACE INITIALIZATION LOADER ==================== -->
+    <div id="loader">
+      <div class="loader-box">
+        <div class="loader-orbit">
+          <div class="loader-ring"></div>
+          <div class="loader-ring-inner"></div>
+          <div class="loader-core"></div>
+        </div>
+        <div class="loader-brand">STARPETS <span>SPACE BASE</span></div>
+        <div class="loader-text">ИНИЦИАЛИЗАЦИЯ ОРБИТАЛЬНОЙ БАЗЫ...</div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
