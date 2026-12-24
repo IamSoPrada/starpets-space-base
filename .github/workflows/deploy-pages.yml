@@ -1,4 +1,4 @@
-name: Deploy STARPETS: SPACE BASE to GitHub Pages
+name: "Deploy STARPETS: SPACE BASE to GitHub Pages"
 
 on:
   push:
